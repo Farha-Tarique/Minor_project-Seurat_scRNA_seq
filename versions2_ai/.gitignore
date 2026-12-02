@@ -1,0 +1,4 @@
+objects/
+*.rds
+*.RDS
+.Rhistory

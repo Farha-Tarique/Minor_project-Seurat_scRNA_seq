@@ -1,0 +1,38 @@
+# Conda environment used for the versions2_ai pipeline.
+# Create:  conda env create -p ~/envs/seurat_repro -f environment.yml
+# then install presto (fast Wilcoxon tests used automatically by Seurat):
+#   PATH=~/envs/seurat_repro/bin:$PATH Rscript -e 'remotes::install_github("immunogenomics/presto")'
+# Exact versions resolved on 2026-11-30 are in results/logs/sessionInfo.txt
+name: seurat_repro
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.4
+  - r-seurat            # 5.5.1
+  - r-seuratobject      # 5.4.0
+  - r-soupx             # 1.6.2
+  - r-tidyverse
+  - r-patchwork
+  - r-metap
+  - r-circlize
+  - r-readxl
+  - r-writexl
+  - r-mclust
+  - r-rmarkdown
+  - r-remotes
+  - r-scales
+  - r-ggrepel
+  - r-pheatmap
+  - bioconductor-scdblfinder       # 1.23.4
+  - bioconductor-singler           # 2.8.0
+  - bioconductor-celldex           # 1.16.0
+  - bioconductor-clusterprofiler   # 4.14.0
+  - bioconductor-org.hs.eg.db
+  - bioconductor-complexheatmap
+  - bioconductor-multtest
+  - bioconductor-scater
+  - bioconductor-singlecellexperiment
+  - bioconductor-enrichplot
+  - bioconductor-glmgampoi
+  - pandoc

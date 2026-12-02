@@ -40,8 +40,10 @@ This project leverages **single‑cell RNA sequencing (scRNA‑seq)** to dissect
 ├── Seuratv5_scrna-seq.Rmd       # Updated analysis for Seurat v5 (adds scDblFinder, per-sample QC plots,
 │                                #   SingleR annotation with celldex HumanPrimaryCellAtlasData)
 ├── Plots/                       # Figures generated during the analysis (index: Plots/README.md)
-└── Table/                       # Summary tables: alignment, QC, cells per cluster, top DEGs
-                                 #   (index: Table/README.md)
+├── Table/                       # Summary tables: alignment, QC, cells per cluster, top DEGs
+│                                #   (index: Table/README.md)
+└── versions2_ai/                # Scripted re-analysis built with Claude Code (AI agent) + trajectory plan
+                                 #   (report: versions2_ai/README.md)
 ```
 Raw FASTQ files and Cell Ranger matrices are **not** stored here; download them from SRA/GEO (see [Samples](#-samples)) or from the [Data](#data) link.
 
@@ -51,6 +53,7 @@ Raw FASTQ files and Cell Ranger matrices are **not** stored here; download them 
 | [`Seuratv5_scrna-seq.Rmd`](Seuratv5_scrna-seq.Rmd) | R Markdown notebook updated for Seurat v5 layers. |
 | [`Plots/`](Plots/) | 74 PNG figures, grouped by step in [`Plots/README.md`](Plots/README.md). |
 | [`Table/`](Table/) | 4 Excel tables, described in [`Table/README.md`](Table/README.md). |
+| [`versions2_ai/`](versions2_ai/) | Reproducible pipeline (scripts 01–07) run with Claude Code, its results report, and a [trajectory analysis plan](versions2_ai/TRAJECTORY_WORKFLOW.md). |
 
 ---
 
