@@ -1,0 +1,27 @@
+# R session files
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# Large intermediate objects (regenerate from the notebooks, or download from the Data link in README.md)
+*.rds
+*.RDS
+
+# Raw / Cell Ranger data (download from SRA / GEO)
+data/
+pdac_filtered/
+adac_filtered/
+filtered_feature_bc_matrix/
+*.fastq.gz
+*.h5
+
+# Rendered notebook output and caches
+*.html
+*_cache/
+*_files/
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
