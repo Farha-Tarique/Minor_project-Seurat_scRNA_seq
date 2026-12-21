@@ -1,75 +1,26 @@
-# 🧬 Unveiling Regulatory Genes in Pancreatic Cancer Through Single-Cell RNA Sequencing
+# PDAC vs adjacent-normal pancreas scRNA-seq with Seurat (GSE212966)
 
-![R](https://img.shields.io/badge/R-4.3-276DC3?logo=r)
-![Seurat](https://img.shields.io/badge/Seurat-v4%20%2F%20v5-blue)
+![status](https://img.shields.io/badge/status-research%20project%20%7C%20scripted%20rerun%20in%20progress-orange)
+![R](https://img.shields.io/badge/R-4.3%20%7C%204.4-276DC3?logo=r)
+![Seurat](https://img.shields.io/badge/Seurat-v4%20%2F%20v5.5.1-blue)
 ![Dataset](https://img.shields.io/badge/GEO-GSE212966-lightgrey)
 
----
-
-## 📑 Contents
-- [Project Overview](#-project-overview)
-- [Repository Structure](#-repository-structure)
-- [Samples](#-samples)
-- [Step‑wise Workflow](#️-stepwise-workflow)
-- [Cell‑type Annotation](#️-celltype-annotation)
-- [Results Summary](#-results-summary)
-- [Key Figures](#-key-figures)
-- [How to Reproduce](#-how-to-reproduce)
-- [Tools & Dependencies](#️-tools--dependencies)
-- [Known Issues & Notes](#-known-issues--notes)
-- [Data](#data)
+This project analyses 20 10x Genomics single-cell RNA-seq libraries (10 pancreatic ductal adenocarcinoma tumours, 10 adjacent normal pancreas) from GSE212966. It characterises the tumour immune microenvironment and finds genes and pathways that differ between PDAC and normal tissue within each cell type. The repository has the original analysis notebooks (Seurat v4 and v5) and `versions2_ai/`, a scripted, seeded re-run of the same workflow with a pinned conda environment. In that re-run, steps 1–3 are complete and steps 4–7 are pending.
 
 ---
 
-## 📖 Project Overview
-Pancreatic ductal adenocarcinoma (PDAC) is one of the most lethal cancers, with poor survival rates due to late detection and therapy resistance.  
-This project leverages **single‑cell RNA sequencing (scRNA‑seq)** to dissect the **tumor immune microenvironment (TIME)** and identify **regulatory genes** driving PDAC progression.
+## 1. Status at a glance
 
-- **Dataset:** GSE212966 (GEO) and PRJNA878527 (ENA/SRA: SRP396295)  
-- **Cells analyzed:** 80,682 (42,573 PDAC vs 38,109 normal)  
-- **Clusters identified:** 16 distinct cell populations via UMAP  
-- **Key findings:** Dysregulated immune landscape, enrichment of NF‑κB, AGE‑RAGE, collagen metabolism, osteoclast differentiation pathways.
-
----
-
-## 📂 Repository Structure
-```
-├── README.md                    # Documentation (this file)
-├── seuratv3_scRNA-seq.Rmd       # Full analysis (Seurat v3/v4 API): load → QC → SoupX → SCT → integration
-│                                #   → clustering → FindConservedMarkers → annotation → DEG → GO/KEGG
-├── Seuratv5_scrna-seq.Rmd       # Updated analysis for Seurat v5 (adds scDblFinder, per-sample QC plots,
-│                                #   SingleR annotation with celldex HumanPrimaryCellAtlasData)
-├── Plots/                       # Figures generated during the analysis (index: Plots/README.md)
-├── Table/                       # Summary tables: alignment, QC, cells per cluster, top DEGs
-│                                #   (index: Table/README.md)
-└── versions2_ai/                # Scripted re-analysis built with Claude Code (AI agent) + trajectory plan
-                                 #   (report: versions2_ai/README.md)
-```
-Raw FASTQ files and Cell Ranger matrices are **not** stored here; download them from SRA/GEO (see [Samples](#-samples)) or from the [Data](#data) link.
-
-| File | What it is |
-|---|---|
-| [`seuratv3_scRNA-seq.Rmd`](seuratv3_scRNA-seq.Rmd) | Main analysis, written as one long R script (no `{r}` chunks), so run it line by line in RStudio. |
-| [`Seuratv5_scrna-seq.Rmd`](Seuratv5_scrna-seq.Rmd) | R Markdown notebook updated for Seurat v5 layers. |
-| [`Plots/`](Plots/) | 74 PNG figures, grouped by step in [`Plots/README.md`](Plots/README.md). |
-| [`Table/`](Table/) | 4 Excel tables, described in [`Table/README.md`](Table/README.md). |
-| [`versions2_ai/`](versions2_ai/) | Reproducible pipeline (scripts 01–07) run with Claude Code, its results report, and a [trajectory analysis plan](versions2_ai/TRAJECTORY_WORKFLOW.md). |
-
----
-
-## 🧪 Samples
-20 paired‑end 10x Genomics libraries (Single Cell 3' v3, 150 bp) from GSE212966:
-
-| Condition | Object names in code | SRA runs |
+| Component | What it is | Status |
 |---|---|---|
-| PDAC tumor (10) | `PDAC_I` … `PDAC_X` | SRR21491966, SRR21491967, SRR21491972, SRR21491975, SRR21491979, SRR21491982, SRR21491983, SRR21491984, SRR21491986, SRR21491987 |
-| Adjacent normal (10) | `NOR_I` … `NOR_X` | SRR21491988, SRR21492001, SRR21492003, SRR21492004, SRR21492005, SRR21492006, SRR21492007, SRR21492008, SRR21492014, SRR21492015 |
-
-Per‑sample alignment rates are in [`Table/Alignmen_result.xlsx`](Table/Alignmen_result.xlsx).
+| `seuratv3_scRNA-seq.Rmd` | original full analysis (Seurat v3/v4 API) | complete; source of the published figures and tables |
+| `Seuratv5_scrna-seq.Rmd` | update for Seurat v5 (adds scDblFinder, SingleR) | complete; see [Known issues](#8-known-issues-and-limitations) |
+| `versions2_ai/` steps 1–3 (QC, doublets, SoupX + SCTransform) | scripted re-run, `set.seed(42)` | ✅ done, results committed |
+| `versions2_ai/` steps 4–7 (integration, annotation, DEG, enrichment) | scripted re-run | ⏳ `[TODO: commit results/tables and figures for steps 4–7 and fill §7]` |
 
 ---
 
-## ⚙️ Step‑wise Workflow
+## 2. Workflow
 
 ```mermaid
 flowchart LR
@@ -85,69 +36,122 @@ flowchart LR
   J --> K["GO / KEGG<br/>clusterProfiler"]
 ```
 
-### 1. 📥 Data Collection
-- Download raw scRNA‑seq data from **ENA (PRJNA878527)** or **SRA (SRP396295)**.
-- 20 paired‑end samples:  
-  - 10 PDAC tumor samples  
-  - 10 adjacent normal pancreatic tissue samples  
-
-### 2. 🧩 Alignment & Mapping
-- Tool: **Cell Ranger v8.0.1**
-- Reference genome: **GRCh38‑2024‑A (10X Genomics)**
-- Steps:
-  - Demultiplex FASTQ files  
-  - Filter low‑quality reads  
-  - Extract cell barcodes & UMIs  
-  - Align reads using **STAR**  
-  - Generate raw & filtered gene‑cell matrices  
-
-### 3. ✅ Quality Control
-- Tool: **Seurat v4.3.0** (Seurat v5 in `Seuratv5_scrna-seq.Rmd`)
-- Filters applied in the code:
-
-  | Step | Parameter | Value in code |
-  |---|---|---|
-  | `CreateSeuratObject` | `min.features` / `min.cells` | ≥ 200 genes per cell / gene in ≥ 3 cells |
-  | `subset()` | `nFeature_RNA` | < 5,000 genes per cell |
-  | `subset()` | `nCount_RNA` | < 10,000 UMIs per cell |
-  | `subset()` | `percent.mt` (`^MT-`) | < 25 % |
-  | gene filter | genes detected | in ≥ 10 cells |
-
-  > The previous README listed "<500 genes/cell removed" and "<1000 UMIs/cell removed". The scripts apply the values in the table above. Update whichever of the two is out of date.
-
-- Doublet removal: **scDblFinder**  
-- Ambient RNA correction: **SoupX**
-- Cell and gene counts before and after QC for each sample: [`Table/Quality_control_result.xlsx`](Table/Quality_control_result.xlsx)
-
-### 4. 🔄 Normalization
-- Method: **SCTransform (sct)** in Seurat  
-- Corrects for sequencing depth & technical noise.
-
-### 5. 🔗 Integration
-- Integrate datasets across conditions (PDAC vs normal) to minimize batch effects.  
-- Seurat integration pipeline used: `SelectIntegrationFeatures` → `FindIntegrationAnchors` (CCA) → `IntegrateData`.
-
-### 6. 🧭 Clustering & Annotation
-- Dimensionality reduction: **PCA (50 PCs) → UMAP (dims 1:30)**  
-- `FindNeighbors(dims = 1:30)` + `FindClusters(resolution = 0.1)` → 16 clusters identified.  
-- Annotation via **FindConservedMarkers** (`grouping.var = "orig.ident"`) + literature references. The v5 notebook also runs **SingleR** (celldex Human Primary Cell Atlas) as a cross‑check.  
-- Cell types: macrophages, CD8 T cells, fibroblasts, neutrophils, epithelial cells, etc. (full list [below](#️-celltype-annotation)).
-
-### 7. 📊 Differential Gene Expression (DEG)
-- Tool: **Seurat FindMarkers**  
-- Compared PDAC vs normal within each cluster.  
-- Top 20 DEGs per cluster identified (top markers per cluster are in [`Table/Top_10_deg_from_each_clusters.xlsx`](Table/Top_10_deg_from_each_clusters.xlsx)).
-
-### 8. 📈 Enrichment Analysis
-- Tool: **clusterProfiler (R)** with `org.Hs.eg.db` (BH‑adjusted, q < 0.05)  
-- Analyses performed:
-  - **GO enrichment** → ECM organization, collagen biosynthesis, digestion.  
-  - **KEGG pathways** → NF‑κB, AGE‑RAGE, IL‑17 signaling, osteoclast differentiation.  
+| # | Stage | Tool | Settings (from the code) | Key output |
+|---|---|---|---|---|
+| 0 | Alignment and counting | Cell Ranger 8.0.1 (STAR), `refdata-gex-GRCh38-2024-A` | default | filtered + raw feature-barcode matrices |
+| 1 | Object creation and QC | Seurat | `min.cells = 3`, `min.features = 200`; keep `nFeature_RNA < 5000`, `nCount_RNA < 10000`, `percent.mt < 25` (`^MT-`); genes in ≥ 10 cells | `01_qc_summary.csv`, QC violins |
+| 2 | Doublets | scDblFinder | per sample, default expected rate; **flagged, not removed** in `versions2_ai` | `02_doublet_summary.csv` |
+| 3 | Ambient RNA + normalisation | SoupX → SCTransform (glmGamPoi) | per-sample quick clustering → `autoEstCont` → `adjustCounts(roundToInt = TRUE)` | `03_soupx_contamination.csv` |
+| 4 | Integration and clustering | Seurat CCA | 2000 features; `FindIntegrationAnchors` (CCA) → `IntegrateData`; PCA 50, UMAP/neighbours on PCs 1:30, resolution 0.1 | integrated object, UMAPs |
+| 5 | Annotation | `FindConservedMarkers` (`grouping.var = "orig.ident"`) + literature; SingleR + celldex HPCA (v5 / `versions2_ai`) | – | cluster → cell-type labels |
+| 6 | Differential expression | `FindMarkers` (Wilcoxon; presto in `versions2_ai`) | PDAC vs normal within each cell type, and globally | DEG tables |
+| 7 | Enrichment | clusterProfiler + org.Hs.eg.db | GO BP, KEGG; BH-adjusted (q < 0.05 in the original) | enrichment tables / plots |
 
 ---
 
-## 🏷️ Cell‑type Annotation
-Final labels given to the 16 clusters in `seuratv3_scRNA-seq.Rmd`:
+## 3. Key features
+
+- **Paired design across conditions:** the same pipeline is applied to 10 tumour and 10 adjacent-normal libraries, with CCA integration across all 20.
+- **Ambient-RNA and doublet handling** (SoupX, scDblFinder) before normalisation.
+- **Two annotation lines of evidence:** conserved markers across samples, plus a SingleR reference-based cross-check.
+- **Scripted re-run (`versions2_ai/`):** one config file (`scripts/config.R`) holds every parameter and the sample sheet. `run_all.sh [first] [last]` resumes from any step, each step writes a log, and `sessionInfo.txt` records the package versions.
+- **Memory-bounded integration:** `scripts/integrate_lowmem.R` runs Seurat's integration matrix step in gene chunks. It let 20-sample CCA integration (190 sample pairs, about 1.66 M anchors) fit in 12 GB RAM, and on a test set its output was identical to stock Seurat (maximum absolute difference 0).
+
+---
+
+## 4. Repository structure
+
+```
+Minor_project-Seurat_scRNA_seq/
+├── README.md
+├── seuratv3_scRNA-seq.Rmd       original analysis (Seurat v3/v4 API), plain R script with .Rmd extension
+├── Seuratv5_scrna-seq.Rmd       Seurat v5 notebook (scDblFinder, SingleR)
+├── Plots/                       74 figures, indexed by stage in Plots/README.md
+├── Table/                       Alignmen_result.xlsx, Quality_control_result.xlsx,
+│                                Cell_per_clusters.xlsx, Top_10_deg_from_each_clusters.xlsx (Table/README.md)
+└── versions2_ai/                scripted, seeded re-run
+    ├── README.md                run report
+    ├── TRAJECTORY_WORKFLOW.md   planned trajectory analysis
+    ├── environment.yml          conda env (R 4.4, Seurat 5.5.1, …)
+    ├── run_all.sh
+    ├── scripts/                 config.R, 01_load_qc.R … 07_global_deg_enrichment.R, integrate_lowmem.R
+    └── results/                 tables/, figures/, logs/sessionInfo.txt
+```
+
+Raw FASTQ, Cell Ranger matrices and `.rds` objects are not stored here (`.gitignore`). Processed files: [Google Drive folder](https://drive.google.com/drive/folders/1FfARQs2JpvkAPfkEPHmyhWxOK9rz-hI8?usp=sharing).
+
+---
+
+## 5. Requirements and installation
+
+**Scripted re-run (recommended):**
+```bash
+conda env create -p ~/envs/seurat_repro -f versions2_ai/environment.yml
+PATH=~/envs/seurat_repro/bin:$PATH Rscript -e 'remotes::install_github("immunogenomics/presto")'
+```
+Resolved versions: R 4.4.3, Seurat 5.5.1, SeuratObject 5.4.0, SoupX 1.6.2, scDblFinder 1.23.4, SingleR 2.8.0, celldex 1.16.0, clusterProfiler 4.14.0, glmGamPoi 1.18.0, presto 1.1.0 (full list: `versions2_ai/results/logs/sessionInfo.txt`).
+
+**Original notebooks** (R ≥ 4.3):
+```r
+install.packages(c("Seurat", "SoupX", "tidyverse", "patchwork", "pheatmap", "metap"))
+if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
+BiocManager::install(c("scDblFinder", "scater", "SingleCellExperiment", "BiocParallel",
+                       "SingleR", "celldex", "clusterProfiler", "org.Hs.eg.db", "multtest"))
+```
+
+**Upstream:** SRA Toolkit (`prefetch`, `fasterq-dump`), Cell Ranger 8.0.1, `refdata-gex-GRCh38-2024-A`.
+**Resources:** CCA integration of all 20 samples is the memory bottleneck. The original notebooks need more than 32 GB (recommended), while `versions2_ai` with `integrate_lowmem.R` ran in 12 GB. No HPC scheduler scripts are provided. `[TODO: add wall-clock time per step from results/logs]`
+
+---
+
+## 6. Quick start / usage
+
+**Input layout** (Cell Ranger output; both filtered and raw matrices are needed for SoupX):
+```
+$PDAC_DATA_DIR/
+├── pdac_filtered/SRR21491966_filtered_feature_bc_matrix/filtered_feature_bc_matrix/
+├── adac_filtered/SRR21491988_filtered_feature_bc_matrix/filtered_feature_bc_matrix/
+├── pdac_raw/SRR21491966_raw_feature_bc_matrix/
+└── adac_raw/...
+```
+
+```bash
+cd versions2_ai
+export PDAC_DATA_DIR=/path/to/cellranger_outputs
+bash run_all.sh          # steps 1–7
+bash run_all.sh 4 7      # resume from step 4
+PDAC_TEST_SAMPLES="PDAC_I,NOR_I" bash run_all.sh 1 3    # quick test on two samples
+```
+
+**Samples** (10x Single Cell 3′ v3, paired-end 150 bp):
+
+| Condition | Object names | SRA runs |
+|---|---|---|
+| PDAC tumour (10) | `PDAC_I` … `PDAC_X` | SRR21491966, SRR21491967, SRR21491972, SRR21491975, SRR21491979, SRR21491982, SRR21491983, SRR21491984, SRR21491986, SRR21491987 |
+| Adjacent normal (10) | `NOR_I` … `NOR_X` | SRR21491988, SRR21492001, SRR21492003, SRR21492004, SRR21492005, SRR21492006, SRR21492007, SRR21492008, SRR21492014, SRR21492015 |
+
+For the original notebooks, run `Seuratv5_scrna-seq.Rmd` chunk by chunk in RStudio. `seuratv3_scRNA-seq.Rmd` uses the placeholder path `filtered_feature_bc_matrix` in every `Read10X()` call, so point each one at the right folder first.
+
+---
+
+## 7. Outputs, QC and results
+
+### 7.1 Scripted re-run, steps 1–3 (`versions2_ai/results/`)
+
+| | Barcodes (Cell Ranger) | After `min.features = 200` | After QC |
+|---|---|---|---|
+| PDAC (10) | 55,623 | 55,242 | **42,573** |
+| Normal (10) | 48,722 | 48,067 | **38,109** |
+| **Total** | 104,345 | 103,309 | **80,682** |
+
+- QC removed 21.9 % of cells (0.1–39.9 % per sample). `NOR_IX` and `NOR_X` are very shallow (median 849 / 933 UMIs per cell), and `NOR_VIII` is lightly affected. Watch these three samples in clustering.
+- Median mitochondrial fraction is 3.2–6.5 % in every sample.
+- scDblFinder flags 4,763 cells (5.9 %; 4.1–7.2 % per sample), leaving 75,919 singlets.
+- SoupX contamination fraction ρ = 0.010–0.032 (median 0.014), with 1.0–3.2 % of UMIs removed per sample.
+
+### 7.2 Original analysis (notebooks; not yet reproduced by the scripted re-run)
+
+- 16 clusters at resolution 0.1, annotated as:
 
 | Cluster | Cell type | Cluster | Cell type |
 |---|---|---|---|
@@ -155,85 +159,47 @@ Final labels given to the 16 clusters in `seuratv3_scRNA-seq.Rmd`:
 | 1 | Naive B cell | 9 | CD4⁺ T cell |
 | 2 | Epithelial cell | 10 | NK cell |
 | 3 | Fibroblast | 11 | Basophil |
-| 4 | Smooth muscle cell (SMC) | 12 | Oligodendrocyte cell |
+| 4 | Smooth muscle cell | 12 | Oligodendrocyte cell |
 | 5 | Macrophage | 13 | B cell |
-| 6 | Regulatory T cell (Treg) | 14 | Naive T cell |
+| 6 | Regulatory T cell | 14 | Naive T cell |
 | 7 | Endothelial cell | 15 | Endocrine cell |
 
-Cells per cluster and condition: [`Table/Cell_per_clusters.xlsx`](Table/Cell_per_clusters.xlsx).
-
----
-
-## 🧾 Results Summary
-- **Immune dysregulation:** ↑ macrophages, CD8 T cells, fibroblasts, neutrophils in PDAC.  
-- **Loss of exocrine function:** ↓ pancreatic secretion pathways.  
-- **Inflammatory signaling:** NF‑κB & AGE‑RAGE activation.  
-- **Structural remodeling:** Collagen metabolism, cytoskeleton changes.  
-- **Potential therapeutic insights:** TIME profiling may guide immunotherapy combinations.
-
----
-
-## 📊 Key Figures
-- **UMAP plots:** 16 clusters annotated (PDAC vs normal).  
-- **Violin plots:** Marker gene expression per cluster.  
-- **Bar plots:** DEGs & enriched pathways.  
-- **Tables:** Cell counts per type (PDAC vs normal).
+- Reported observations: higher proportions of macrophages, CD8 T cells, fibroblasts and neutrophils in PDAC, and lower exocrine/pancreatic-secretion pathways. GO terms were enriched for ECM organisation, collagen biosynthesis and digestion; KEGG pathways for NF-κB, AGE-RAGE, IL-17 signalling and osteoclast differentiation.
+- These are descriptive results. Proportion differences were not tested with a sample-level model, and the DEGs come from cell-level Wilcoxon tests (see §8). `[TODO: add a sample-aware test (e.g. propeller / pseudobulk DESeq2) once steps 4–7 finish]`
 
 | Annotated UMAP (PDAC + normal) | After integration |
 |---|---|
 | <img src="Plots/allanottatedboth%20with%20label.png" width="420"> | <img src="Plots/after%20integration.png" width="420"> |
 
-All 74 figures, grouped by step: [`Plots/README.md`](Plots/README.md).
+All figures are indexed in [`Plots/README.md`](Plots/README.md) and all tables in [`Table/README.md`](Table/README.md).
 
 ---
 
-## 🔁 How to Reproduce
-1. **Get the data.** Download the FASTQs for the 20 runs above (e.g. `prefetch` + `fasterq-dump` from SRA Toolkit) and run `cellranger count` against `refdata-gex-GRCh38-2024-A`. Or use the processed files from the [Data](#data) link.
-2. **Arrange the matrices** the way `Seuratv5_scrna-seq.Rmd` expects:
-   ```
-   pdac_filtered/SRR21491966_filtered_feature_bc_matrix/filtered_feature_bc_matrix/
-   ...
-   adac_filtered/SRR21491988_filtered_feature_bc_matrix/filtered_feature_bc_matrix/
-   ...
-   ```
-   `seuratv3_scRNA-seq.Rmd` uses the placeholder path `filtered_feature_bc_matrix` for every sample. Point each `Read10X()` call at the right folder before running it.
-3. **Install the R packages** (R ≥ 4.3):
-   ```r
-   install.packages(c("Seurat", "SoupX", "tidyverse", "patchwork", "pheatmap", "metap"))
-   if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
-   BiocManager::install(c("scDblFinder", "scater", "SingleCellExperiment", "BiocParallel",
-                          "SingleR", "celldex", "clusterProfiler", "org.Hs.eg.db", "multtest"))
-   ```
-4. **Run** `Seuratv5_scrna-seq.Rmd` chunk by chunk in RStudio. CCA integration of all 20 samples needs a lot of memory (more than 32 GB is recommended).
-5. **Record package versions** with `sessionInfo()` at the end of the run.
+## 8. Known issues and limitations
 
----
+These were found during code review. The original scripts have not been changed.
 
-## 🛠️ Tools & Dependencies
-- **Cell Ranger v8.0.1**  
-- **R v4.3.0**  
-  - Seurat  
-  - scDblFinder  
-  - SoupX  
-  - clusterProfiler  
-  - SingleR + celldex (v5 notebook)  
-  - org.Hs.eg.db, scater, SingleCellExperiment, tidyverse, patchwork  
-- **STAR aligner** (via Cell Ranger)
-
----
-
-## 📝 Known Issues & Notes
-These came up while reviewing the code. The scripts themselves have not been changed.
-- **The doublet step keeps the doublets.** In `Seuratv5_scrna-seq.Rmd` (line 512) the scDblFinder loop runs `subset(seu, subset = scDblFinder.class == "doublet")` under the comment "Keep only doublets". To remove doublets, this should be `== "singlet"`.
-- **Copy‑paste slip in the DEG tables.** In `seuratv3_scRNA-seq.Rmd` (line 1960), `top10_deg_cluster2` is built from `cluster3_deg[order(cluster2_deg$p_val_adj), ]`. It should use `cluster2_deg` in both places.
-- **QC thresholds.** The old README text and the code disagree; see [Quality Control](#3--quality-control).
+- **The doublet step keeps the doublets.** In `Seuratv5_scrna-seq.Rmd` (line 512) the loop runs `subset(seu, subset = scDblFinder.class == "doublet")` under the comment "Keep only doublets". To remove doublets it should be `== "singlet"`. (`versions2_ai` flags doublets instead of subsetting.)
+- **Copy-paste slip in the DEG tables.** In `seuratv3_scRNA-seq.Rmd` (line 1960), `top10_deg_cluster2` is built from `cluster3_deg[order(cluster2_deg$p_val_adj), ]`. Both should be `cluster2_deg`.
+- **QC thresholds.** An earlier README listed "<500 genes/cell removed" and "<1000 UMIs/cell removed". The code applies the values in §2.
 - **`seuratv3_scRNA-seq.Rmd` is a plain R script** with an `.Rmd` extension, so knitting it produces no output.
-- **No random seed.** Calling `set.seed()` before PCA/UMAP/clustering would keep cluster numbers the same between runs.
-- **Plot file names.** Some figures have names that do not say what they show (e.g. `222.png`, `f.png`). They are kept as they are so existing links still work. Captions can be added in [`Plots/README.md`](Plots/README.md).
+- **No random seed in the original notebooks**, so cluster numbers may change between runs. `versions2_ai` uses `set.seed(42)`.
+- **Cell-level DE tests** treat cells as independent replicates, which inflates significance. Pseudobulk per sample would be more conservative.
+- **Low-depth normal samples** (`NOR_VIII`–`NOR_X`) can create depth-driven clusters.
+- **Plot file names** such as `222.png` and `f.png` don't say what the figure shows. They are kept so existing links work; captions belong in `Plots/README.md`.
 
 ---
----
-<img width="1583" height="794" alt="image" src="https://github.com/user-attachments/assets/3172485f-f742-4c11-a67d-53fb906449ed" />
 
-## Data
-https://drive.google.com/drive/folders/1FfARQs2JpvkAPfkEPHmyhWxOK9rz-hI8?usp=sharing
+## 9. Citation, acknowledgments and license
+
+**Data:** GEO GSE212966; SRA PRJNA878527 / SRP396295. `[Verify: original publication of GSE212966 and its DOI]`
+**Cite this repository:** `[TODO: CITATION.cff / Zenodo DOI]`. Tarique F. *PDAC vs adjacent-normal pancreas scRNA-seq with Seurat (GSE212966).* GitHub, 2026.
+**Acknowledgments:** `versions2_ai/` was written and run with Claude Code (an AI coding agent) under the author's direction. The author chose the dataset, parameters and questions and reviewed the outputs. `[TODO: supervisor / institution for this minor project]`
+**License:** `[TODO: add a LICENSE file]`
+
+### [Verify] tool references
+Cell Ranger (10x Genomics); Seurat v5 (Hao et al. 2024, Nat Biotechnol) [Verify DOI]; SCTransform (Hafemeister & Satija 2019, Genome Biol, doi:10.1186/s13059-019-1874-1) [Verify]; SoupX (Young & Behjati 2020, GigaScience, doi:10.1093/gigascience/giaa151) [Verify]; scDblFinder (Germain et al. 2021, F1000Research) [Verify DOI]; SingleR (Aran et al. 2019, Nat Immunol, doi:10.1038/s41590-018-0276-y) [Verify]; clusterProfiler 4.0 (Wu et al. 2021, The Innovation) [Verify DOI]; glmGamPoi (Ahlmann-Eltze & Huber 2021) [Verify]; presto [Verify].
+
+---
+
+*The previous version of this README is preserved verbatim in [`docs/README_previous.md`](docs/README_previous.md).*
